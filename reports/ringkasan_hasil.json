@@ -1,0 +1,15 @@
+{
+  "dataset_baris": 141282,
+  "modeling_baris": 40000,
+  "label": "arr_delay >= 15",
+  "model_final": "Hybrid Stacking",
+  "test_roc_auc": 0.6921865008002098,
+  "test_f1": 0.42713365539452497,
+  "accuracy_thr_05": 0.641625,
+  "accuracy_thr_f1": 0.64425,
+  "accuracy_thr_acc": 0.75925,
+  "recall_thr_acc": 0.3321385902031063,
+  "fnr": 0.36618876941457584,
+  "threshold_f1": 0.5019955744213133,
+  "threshold_acc": 0.6368252051807772
+}
