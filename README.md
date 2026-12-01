@@ -4,13 +4,21 @@ Aplikasi Streamlit untuk memprediksi probabilitas **keterlambatan tiba** (`arr_d
 
 > Live demo: _isi URL Streamlit Cloud setelah deploy_
 
+![Tampilan desktop](assets/ui_desktop.png)
+
+<p align="center">
+  <img src="assets/ui_mobile.png" width="320" alt="Tampilan mobile">
+</p>
+
 ## Fitur aplikasi
 
+- Dashboard modern: hero, kartu hasil, gauge probabilitas, dan route strip.
 - Pilih **hari penerbangan**, tanggal, jam, maskapai, bandara asal, dan bandara tujuan.
 - Prediksi probabilitas keterlambatan secara langsung.
 - Ambang batas risiko dapat digeser (default = threshold F1-optimal model).
+- Perbandingan prediksi dengan rata-rata dataset dan historis rute.
 - Menampilkan **10 fitur paling berpengaruh**.
-- Menampilkan konteks historis rute (persentase keterlambatan dan jumlah penerbangan).
+- Tombol skenario cepat: pagi, siang, sore sibuk, dan akhir pekan.
 - Catatan limitasi: dataset BTS tidak memuat terminal/gate, sehingga lokasi yang dipakai hanya bandara asal dan tujuan.
 
 ## Model
