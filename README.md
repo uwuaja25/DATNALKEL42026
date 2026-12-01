@@ -2,7 +2,9 @@
 
 Aplikasi Streamlit untuk memprediksi probabilitas **keterlambatan tiba** (`arr_delay ≥ 15 menit`) pada penerbangan domestik Amerika Serikat 2024.
 
-> Live demo: _isi URL Streamlit Cloud setelah deploy_
+**Live demo:** [uwuaja25-datnalkel42026-app-dtpjud.streamlit.app](https://uwuaja25-datnalkel42026-app-dtpjud.streamlit.app/)
+
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://uwuaja25-datnalkel42026-app-dtpjud.streamlit.app/)
 
 ![Tampilan desktop](assets/ui_desktop.png)
 
