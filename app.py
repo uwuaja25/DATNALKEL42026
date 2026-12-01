@@ -193,6 +193,42 @@ def comparison_card(prob: float, global_rate: float, route_rate: float | None) -
     )
 
 
+def empty_route_card(origin: str | None, dest: str | None) -> str:
+    code_a = origin or "---"
+    code_b = dest or "---"
+    city_a = airport_city(origin) if origin else "Pilih bandara asal"
+    city_b = airport_city(dest) if dest else "Pilih bandara tujuan"
+    return (
+        '<div class="dash-card route-card">'
+        '<div class="route-top">'
+        f'<div class="route-end"><div class="route-code">{code_a}</div>'
+        f'<div class="route-city">{city_a}</div></div>'
+        '<div class="route-line"><span>✈</span></div>'
+        f'<div class="route-end right"><div class="route-code">{code_b}</div>'
+        f'<div class="route-city">{city_b}</div></div>'
+        '</div>'
+        '<div class="route-note">Detail rute, jarak, dan historis akan muncul '
+        'setelah rute dipilih.</div>'
+        '</div>'
+    )
+
+
+def empty_state_card(done: dict[str, bool], message: str) -> str:
+    checks = "".join(
+        f'<span class="check{" done" if ok else ""}">'
+        f'{"✓" if ok else "○"} {label}</span>'
+        for label, ok in done.items()
+    )
+    return (
+        '<div class="dash-card empty-card">'
+        '<div class="empty-icon">🧭</div>'
+        '<h3>Belum ada prediksi</h3>'
+        f'<p>{message}</p>'
+        f'<div class="checklist">{checks}</div>'
+        '</div>'
+    )
+
+
 def metric_grid() -> str:
     items = [
         ("ROC AUC", fmt_metric("Test ROC AUC"), "kemampuan diskriminasi"),
@@ -414,6 +450,27 @@ st.markdown(
         line-height: 1.5; border-top: 1px solid #F1ECE3; padding-top: 12px;
       }
 
+      /* ---------------- empty state ---------------- */
+      .empty-card {text-align: center; padding: 40px 26px;}
+      .empty-icon {font-size: 2.5rem; margin-bottom: 8px;}
+      .empty-card h3 {
+        margin: 0 0 8px 0; color: var(--ink);
+        font-size: 1.25rem; font-weight: 850;
+      }
+      .empty-card p {
+        margin: 0 auto; max-width: 560px; color: var(--muted);
+        font-size: .9rem; line-height: 1.6;
+      }
+      .checklist {
+        display: flex; flex-wrap: wrap; justify-content: center;
+        gap: 8px; margin-top: 18px;
+      }
+      .check {
+        font-size: .74rem; font-weight: 650; color: #8A7A66;
+        background: #F4EFE6; border-radius: 999px; padding: 6px 11px;
+      }
+      .check.done {color: #1F7A6E; background: #E8F5F1;}
+
       /* ---------------- section / chart ---------------- */
       .section-head {
         display: flex; align-items: baseline; justify-content: space-between;
@@ -473,6 +530,12 @@ st.markdown(
       [data-testid="stSidebar"] .stButton > button:hover {
         border-color: var(--coral); color: var(--coral);
       }
+      [data-testid="stSidebar"] .stButton > button[kind="primary"] {
+        background: var(--coral); border-color: var(--coral); color: #fff;
+      }
+      [data-testid="stSidebar"] .stButton > button[kind="primary"]:hover {
+        background: #D95D41; border-color: #D95D41; color: #fff;
+      }
       [data-testid="stSidebar"] hr {margin: 1rem 0; border-color: #EDE7DC;}
       [data-testid="stSidebar"] .stSlider [data-baseweb="slider"] div[role="slider"] {
         background: var(--coral);
@@ -523,33 +586,46 @@ with st.sidebar:
         """
     )
 
-    default_date = date(2024, 7, 12)
     for key, value in {
-        "tanggal": default_date,
-        "hari": DAYS[default_date.weekday()],
-        "jam": 17,
-        "menit": 0,
+        "tanggal": None,
+        "hari": None,
+        "jam": None,
+        "menit": None,
+        "carrier": None,
+        "origin": None,
         "threshold": float(min(max(artifacts["threshold_f1"], 0.05), 0.95)),
     }.items():
         st.session_state.setdefault(key, value)
     st.session_state.setdefault("manual", False)
 
     def sync_hari() -> None:
-        st.session_state["hari"] = DAYS[st.session_state["tanggal"].weekday()]
+        selected = st.session_state.get("tanggal")
+        st.session_state["hari"] = DAYS[selected.weekday()] if selected else None
 
     def preset_callback(jam_value: int, hari_value: str | None = None,
-                        tanggal_value: date | None = None):
+                        tanggal_value: date | None = None,
+                        carrier_value: str | None = None,
+                        origin_value: str | None = None,
+                        dest_value: str | None = None):
         def _callback() -> None:
             st.session_state["jam"] = jam_value
+            st.session_state["menit"] = 0
             if hari_value is not None:
                 st.session_state["hari"] = hari_value
             if tanggal_value is not None:
                 st.session_state["tanggal"] = tanggal_value
+            if carrier_value is not None:
+                st.session_state["carrier"] = carrier_value
+            if origin_value is not None:
+                st.session_state["origin"] = origin_value
+            if dest_value is not None and origin_value is not None:
+                st.session_state[f"dest_{origin_value}"] = dest_value
         return _callback
 
     st.html('<div class="section-label">🗓 Waktu</div>')
     tanggal = st.date_input(
         "Tanggal penerbangan",
+        value=None,
         min_value=date.fromisoformat(artifacts["date_min"]),
         max_value=date.fromisoformat(artifacts["date_max"]),
         key="tanggal",
@@ -559,85 +635,137 @@ with st.sidebar:
     hari = st.selectbox(
         "Hari penerbangan",
         DAYS,
+        index=None,
+        placeholder="Pilih hari",
         key="hari",
         help="Otomatis mengikuti tanggal, tetapi bisa diubah untuk skenario.",
     )
-    hari_dari_tanggal = DAYS[tanggal.weekday()]
-    if hari != hari_dari_tanggal:
-        st.caption(
-            f"⚠️ Tanggal {tanggal:%d-%m-%Y} adalah hari {hari_dari_tanggal}; "
-            f"skenario memakai hari {hari}."
-        )
+    if tanggal is not None:
+        hari_dari_tanggal = DAYS[tanggal.weekday()]
+        if hari is not None and hari != hari_dari_tanggal:
+            st.caption(
+                f"⚠️ Tanggal {tanggal:%d-%m-%Y} adalah hari {hari_dari_tanggal}; "
+                f"skenario memakai hari {hari}."
+            )
 
-    jam = st.slider("Jam keberangkatan", 0, 23, key="jam")
-    menit = st.select_slider("Menit", options=[0, 15, 30, 45], key="menit")
+    jam = st.selectbox(
+        "Jam keberangkatan",
+        list(range(24)),
+        index=None,
+        placeholder="Pilih jam",
+        format_func=lambda h: f"{h:02d}:00",
+        key="jam",
+    )
+    menit = st.selectbox(
+        "Menit",
+        [0, 15, 30, 45],
+        index=None,
+        placeholder="Pilih menit",
+        format_func=lambda m: f"{m:02d}",
+        key="menit",
+    )
 
     st.html('<div class="section-label" style="margin-top:14px;">⚡ Skenario cepat</div>')
     pc1, pc2 = st.columns(2)
     pc1.button("🌅 Pagi", key="preset_pagi", width="stretch",
-               on_click=preset_callback(6))
+               on_click=preset_callback(6, "Jumat", date(2024, 7, 12)))
     pc2.button("☀️ Siang", key="preset_siang", width="stretch",
-               on_click=preset_callback(12))
+               on_click=preset_callback(12, "Jumat", date(2024, 7, 12)))
     pc1.button("🌇 Sore", key="preset_sore", width="stretch",
-               on_click=preset_callback(17))
+               on_click=preset_callback(17, "Jumat", date(2024, 7, 12)))
     pc2.button("🎉 Weekend", key="preset_weekend", width="stretch",
                on_click=preset_callback(17, "Sabtu", date(2024, 7, 13)))
+    st.button("✨ Isi contoh penerbangan", key="preset_demo", width="stretch",
+              on_click=preset_callback(17, "Jumat", date(2024, 7, 12),
+                                       "AA", "JFK", "LAX"))
 
     st.html('<div class="section-label" style="margin-top:14px;">🛫 Rute</div>')
     carrier_codes = artifacts["carriers"]
-    default_carrier = "AA" if "AA" in carrier_codes else carrier_codes[0]
     carrier = st.selectbox(
         "Maskapai",
         carrier_codes,
-        index=carrier_codes.index(default_carrier),
+        index=None,
+        placeholder="Pilih maskapai",
         format_func=carrier_label,
+        key="carrier",
     )
 
     origins = artifacts["origins"]
-    default_origin = "JFK" if "JFK" in origins else origins[0]
     origin = st.selectbox(
         "Bandara asal",
         origins,
-        index=origins.index(default_origin),
+        index=None,
+        placeholder="Pilih bandara asal",
         format_func=airport_label,
+        key="origin",
     )
-    dest_options = artifacts["destinations_by_origin"].get(origin) or sorted(
-        artifacts["dest_city"].keys()
-    )
-    default_dest = "LAX" if "LAX" in dest_options else dest_options[0]
-    dest = st.selectbox(
-        "Bandara tujuan",
-        dest_options,
-        index=dest_options.index(default_dest),
-        format_func=airport_label,
-        key=f"dest_{origin}",
-    )
-
-    route = f"{origin}_{dest}"
-    stats = artifacts["route_stats"].get(route)
-    global_medians = artifacts["global_medians"]
-    default_distance = stats["distance"] if stats else global_medians["distance"]
-    default_elapsed = stats["elapsed"] if stats else global_medians["elapsed"]
-
-    manual = st.toggle("Ubah jarak & durasi manual", key="manual")
-    if manual:
-        distance = st.number_input(
-            "Jarak (mil)", min_value=1.0, max_value=10000.0,
-            value=float(default_distance), step=10.0, key=f"dist_{route}",
-        )
-        elapsed = st.number_input(
-            "Durasi terjadwal (menit)", min_value=10.0, max_value=1000.0,
-            value=float(default_elapsed), step=5.0, key=f"elapsed_{route}",
-        )
+    if origin is None:
+        st.selectbox("Bandara tujuan", ["Pilih bandara asal dulu"],
+                     index=0, disabled=True)
+        dest = None
     else:
-        distance = float(default_distance)
-        elapsed = float(default_elapsed)
-        st.html(
-            f'<div class="mini-meta">{distance:,.0f} mil · {duration_label(elapsed)} '
-            f'· otomatis dari rute</div>'
+        dest_options = artifacts["destinations_by_origin"].get(origin) or sorted(
+            artifacts["dest_city"].keys()
         )
-    if stats is None:
-        st.caption("Rute ini tidak ada di data historis; dipakai median global.")
+        dest = st.selectbox(
+            "Bandara tujuan",
+            dest_options,
+            index=None,
+            placeholder="Pilih bandara tujuan",
+            format_func=airport_label,
+            key=f"dest_{origin}",
+        )
+
+    stats = None
+    distance = None
+    elapsed = None
+    manual = False
+    if origin is not None and dest is not None:
+        route = f"{origin}_{dest}"
+        stats = artifacts["route_stats"].get(route)
+        global_medians = artifacts["global_medians"]
+        default_distance = stats["distance"] if stats else global_medians["distance"]
+        default_elapsed = stats["elapsed"] if stats else global_medians["elapsed"]
+
+        manual = st.toggle("Ubah jarak & durasi manual", key="manual")
+        if manual:
+            distance = st.number_input(
+                "Jarak (mil)", min_value=1.0, max_value=10000.0,
+                value=float(default_distance), step=10.0, key=f"dist_{route}",
+            )
+            elapsed = st.number_input(
+                "Durasi terjadwal (menit)", min_value=10.0, max_value=1000.0,
+                value=float(default_elapsed), step=5.0, key=f"elapsed_{route}",
+            )
+        else:
+            distance = float(default_distance)
+            elapsed = float(default_elapsed)
+            st.html(
+                f'<div class="mini-meta">{distance:,.0f} mil · '
+                f'{duration_label(elapsed)} · otomatis dari rute</div>'
+            )
+        if stats is None:
+            st.caption("Rute ini tidak ada di data historis; dipakai median global.")
+
+    complete = (
+        tanggal is not None and hari is not None and jam is not None
+        and menit is not None and carrier is not None and origin is not None
+        and dest is not None and distance is not None and elapsed is not None
+    )
+    signature = None
+    if complete:
+        signature = (
+            str(tanggal), hari, int(jam), int(menit), carrier, origin, dest,
+            round(float(distance), 3), round(float(elapsed), 3), bool(manual),
+        )
+
+    st.html('<div class="section-label" style="margin-top:14px;">🎯 Prediksi</div>')
+    predict_clicked = st.button(
+        "Prediksi keterlambatan", type="primary", width="stretch",
+        disabled=not complete,
+    )
+    if not complete:
+        st.caption("Lengkapi tanggal, hari, jam, maskapai, dan rute dulu.")
 
     with st.expander("⚙️ Pengaturan lanjutan"):
         threshold = st.slider(
@@ -659,26 +787,45 @@ with st.sidebar:
 
 
 # ------------------------------------------------------------------ prediction
-day_of_week = DAYS.index(hari) + 1
-week_of_year = tanggal.isocalendar().week
+day_of_week = DAYS.index(hari) + 1 if hari else None
+week_of_year = tanggal.isocalendar().week if tanggal else None
 
-X = build_feature_frame(
-    carrier=carrier,
-    origin=origin,
-    dest=dest,
-    month=tanggal.month,
-    day_of_month=tanggal.day,
-    day_of_week=day_of_week,
-    week_of_year=week_of_year,
-    hour=jam,
-    minute=menit,
-    distance=distance,
-    elapsed=elapsed,
-    artifacts=artifacts,
+if st.session_state.pop("request_predict", False):
+    predict_clicked = True
+
+if predict_clicked and complete:
+    X = build_feature_frame(
+        carrier=carrier,
+        origin=origin,
+        dest=dest,
+        month=tanggal.month,
+        day_of_month=tanggal.day,
+        day_of_week=day_of_week,
+        week_of_year=week_of_year,
+        hour=jam,
+        minute=menit,
+        distance=distance,
+        elapsed=elapsed,
+        artifacts=artifacts,
+    )
+    prob_value = float(model.predict_proba(X)[0, 1])
+    st.session_state["prediction"] = {
+        "prob": prob_value,
+        "signature": signature,
+    }
+
+saved = st.session_state.get("prediction")
+is_current = bool(
+    saved and signature is not None and saved.get("signature") == signature
 )
-prob = float(model.predict_proba(X)[0, 1])
-info = risk_info(prob, threshold)
-route_rate = stats["delay_rate"] if stats else None
+if is_current:
+    prob = float(saved["prob"])
+    info = risk_info(prob, threshold)
+    route_rate = stats["delay_rate"] if stats else None
+else:
+    prob = None
+    info = None
+    route_rate = None
 
 
 # ------------------------------------------------------------------ hero
@@ -699,16 +846,52 @@ st.html(
     """
 )
 
-st.html(
-    route_card(origin, dest, carrier, tanggal, hari, jam, menit,
-               distance, elapsed, stats)
-)
+if complete:
+    st.html(
+        route_card(origin, dest, carrier, tanggal, hari, jam, menit,
+                   distance, elapsed, stats)
+    )
+else:
+    st.html(empty_route_card(origin, dest))
 
-col_result, col_context = st.columns([1, 1.55], gap="large")
-with col_result:
-    st.html(gauge_card(prob, threshold, info))
-with col_context:
-    st.html(comparison_card(prob, artifacts["delay_rate"], route_rate))
+if is_current:
+    col_result, col_context = st.columns([1, 1.55], gap="large")
+    with col_result:
+        st.html(gauge_card(prob, threshold, info))
+    with col_context:
+        st.html(comparison_card(prob, artifacts["delay_rate"], route_rate))
+else:
+    done = {
+        "Tanggal": tanggal is not None,
+        "Hari": hari is not None,
+        "Jam & menit": jam is not None and menit is not None,
+        "Maskapai": carrier is not None,
+        "Rute": origin is not None and dest is not None,
+    }
+    if saved and not is_current:
+        message = (
+            "Input berubah. Klik <b>Prediksi keterlambatan</b> lagi "
+            "agar hasil sesuai dengan pilihan terbaru."
+        )
+    elif complete:
+        message = (
+            "Input sudah lengkap. Klik <b>Prediksi keterlambatan</b> "
+            "di sidebar untuk melihat hasil."
+        )
+    else:
+        message = (
+            "Lengkapi input di sidebar. Setelah semua terisi, klik "
+            "<b>Prediksi keterlambatan</b>."
+        )
+    st.html(empty_state_card(done, message))
+    _, cta_col, _ = st.columns([1, 1.2, 1])
+    with cta_col:
+        if st.button(
+            "Prediksi keterlambatan", type="primary", width="stretch",
+            key="predict_main", disabled=not complete,
+        ):
+            st.session_state["request_predict"] = True
+            st.rerun()
 
 st.html(
     """
@@ -771,24 +954,27 @@ st.html(metric_grid())
 
 # ------------------------------------------------------------------ details
 with st.expander("Detail input dan fitur model"):
-    detail = pd.DataFrame(
-        {
-            "Fitur": [
-                "Maskapai", "Bandara asal", "Bandara tujuan", "Bulan",
-                "Hari ke-", "Minggu ke-", "Jam", "Jarak (mil)",
-                "Durasi (menit)", "Akhir pekan",
-            ],
-            "Nilai": [
-                carrier_label(carrier), airport_label(origin),
-                airport_label(dest), tanggal.strftime("%B"),
-                str(day_of_week), str(week_of_year),
-                f"{jam:02d}:{menit:02d}", f"{distance:,.0f}",
-                f"{elapsed:,.0f}",
-                "Ya" if day_of_week in (6, 7) else "Tidak",
-            ],
-        }
-    )
-    st.dataframe(detail, hide_index=True, width="stretch")
+    if complete:
+        detail = pd.DataFrame(
+            {
+                "Fitur": [
+                    "Maskapai", "Bandara asal", "Bandara tujuan", "Bulan",
+                    "Hari ke-", "Minggu ke-", "Jam", "Jarak (mil)",
+                    "Durasi (menit)", "Akhir pekan",
+                ],
+                "Nilai": [
+                    carrier_label(carrier), airport_label(origin),
+                    airport_label(dest), tanggal.strftime("%B"),
+                    str(day_of_week), str(week_of_year),
+                    f"{jam:02d}:{menit:02d}", f"{distance:,.0f}",
+                    f"{elapsed:,.0f}",
+                    "Ya" if day_of_week in (6, 7) else "Tidak",
+                ],
+            }
+        )
+        st.dataframe(detail, hide_index=True, width="stretch")
+    else:
+        st.caption("Detail input muncul setelah semua field terisi.")
     st.dataframe(
         imp_df.rename(columns={"label": "Fitur", "importance": "Importance"}),
         hide_index=True,

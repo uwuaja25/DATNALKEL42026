@@ -6,7 +6,11 @@ Aplikasi Streamlit untuk memprediksi probabilitas **keterlambatan tiba** (`arr_d
 
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://uwuaja25-datnalkel42026-app-dtpjud.streamlit.app/)
 
-![Tampilan desktop](assets/ui_desktop.png)
+**Tampilan awal — belum ada data yang diisi:**
+![Tampilan awal](assets/ui_empty.png)
+
+**Setelah input lengkap dan prediksi dijalankan:**
+![Tampilan hasil](assets/ui_desktop.png)
 
 <p align="center">
   <img src="assets/ui_mobile.png" width="320" alt="Tampilan mobile">
@@ -15,13 +19,23 @@ Aplikasi Streamlit untuk memprediksi probabilitas **keterlambatan tiba** (`arr_d
 ## Fitur aplikasi
 
 - Dashboard modern: hero, kartu hasil, gauge probabilitas, dan route strip.
+- Mulai dari keadaan kosong; prediksi baru muncul setelah input lengkap dan tombol **Prediksi keterlambatan** ditekan.
+- Tombol **Isi contoh penerbangan** untuk demo cepat.
 - Pilih **hari penerbangan**, tanggal, jam, maskapai, bandara asal, dan bandara tujuan.
 - Prediksi probabilitas keterlambatan secara langsung.
 - Ambang batas risiko dapat digeser (default = threshold F1-optimal model).
 - Perbandingan prediksi dengan rata-rata dataset dan historis rute.
 - Menampilkan **10 fitur paling berpengaruh**.
 - Tombol skenario cepat: pagi, siang, sore sibuk, dan akhir pekan.
+- Jika input diubah setelah prediksi, hasil lama disembunyikan agar tidak menampilkan angka yang sudah tidak relevan.
 - Catatan limitasi: dataset BTS tidak memuat terminal/gate, sehingga lokasi yang dipakai hanya bandara asal dan tujuan.
+
+## Cara pakai
+
+1. Isi tanggal, hari, jam, maskapai, dan rute di sidebar — atau klik **Isi contoh penerbangan**.
+2. Klik **Prediksi keterlambatan**. Hasil baru muncul setelah tombol ini ditekan.
+3. Geser **Ambang batas risiko** di Pengaturan lanjutan untuk melihat perubahan status.
+4. Jika input diubah, hasil lama disembunyikan sampai prediksi dijalankan ulang.
 
 ## Model
 
