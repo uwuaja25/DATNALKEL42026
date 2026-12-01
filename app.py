@@ -225,6 +225,8 @@ def empty_state_card(done: dict[str, bool], message: str) -> str:
         '<h3>Belum ada prediksi</h3>'
         f'<p>{message}</p>'
         f'<div class="checklist">{checks}</div>'
+        '<div class="mobile-hint">Di HP, buka panel input lewat tombol '
+        '<b>»</b> di kiri atas.</div>'
         '</div>'
     )
 
@@ -279,7 +281,17 @@ st.markdown(
         backdrop-filter: blur(10px);
       }
       #MainMenu, footer {visibility: hidden;}
-      [data-testid="stToolbar"] {visibility: hidden;}
+      [data-testid="stAppDeployButton"],
+      [data-testid="stToolbarActions"] {visibility: hidden;}
+      [data-testid="stExpandSidebarButton"] {visibility: visible !important;}
+      [data-testid="stExpandSidebarButton"] {
+        width: 34px; height: 34px; border-radius: 10px;
+        background: #FFFFFF; border: 1px solid #E7E1D6;
+        box-shadow: 0 5px 14px rgba(11,31,51,.12);
+      }
+      [data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"] {
+        color: #0B1F33 !important;
+      }
       .block-container {
         max-width: 1320px;
         padding-top: 1.4rem;
@@ -470,6 +482,10 @@ st.markdown(
         background: #F4EFE6; border-radius: 999px; padding: 6px 11px;
       }
       .check.done {color: #1F7A6E; background: #E8F5F1;}
+      .mobile-hint {
+        display: none; margin-top: 14px; color: #7B898F;
+        font-size: .78rem; line-height: 1.5;
+      }
 
       /* ---------------- section / chart ---------------- */
       .section-head {
@@ -565,6 +581,7 @@ st.markdown(
         .gauge {width: 156px; height: 156px;}
         .gauge-value {font-size: 1.9rem;}
         .metric-grid {grid-template-columns: repeat(2, 1fr);}
+        .mobile-hint {display: block;}
       }
     </style>
     """,

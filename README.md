@@ -9,11 +9,20 @@ Aplikasi Streamlit untuk memprediksi probabilitas **keterlambatan tiba** (`arr_d
 **Tampilan awal — belum ada data yang diisi:**
 ![Tampilan awal](assets/ui_empty.png)
 
+<p align="center">
+  <img src="assets/ui_empty_mobile.png" width="320" alt="Tampilan awal di HP">
+</p>
+
+**Panel input di HP — bisa dibuka lewat tombol `»` di kiri atas:**
+<p align="center">
+  <img src="assets/ui_mobile_sidebar.png" width="320" alt="Sidebar input di HP">
+</p>
+
 **Setelah input lengkap dan prediksi dijalankan:**
 ![Tampilan hasil](assets/ui_desktop.png)
 
 <p align="center">
-  <img src="assets/ui_mobile.png" width="320" alt="Tampilan mobile">
+  <img src="assets/ui_mobile.png" width="320" alt="Tampilan hasil di HP">
 </p>
 
 ## Fitur aplikasi
