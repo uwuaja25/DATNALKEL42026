@@ -6,19 +6,14 @@ Aplikasi Streamlit untuk memprediksi probabilitas **keterlambatan tiba** (`arr_d
 
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://uwuaja25-datnalkel42026-app-dtpjud.streamlit.app/)
 
-**Tampilan awal — belum ada data yang diisi:**
+**Tampilan awal — halaman input, belum ada data yang diisi:**
 ![Tampilan awal](assets/ui_empty.png)
 
 <p align="center">
   <img src="assets/ui_empty_mobile.png" width="320" alt="Tampilan awal di HP">
 </p>
 
-**Panel input di HP — bisa dibuka lewat tombol `»` di kiri atas:**
-<p align="center">
-  <img src="assets/ui_mobile_sidebar.png" width="320" alt="Sidebar input di HP">
-</p>
-
-**Setelah input lengkap dan prediksi dijalankan:**
+**Halaman hasil — muncul otomatis setelah input lengkap:**
 ![Tampilan hasil](assets/ui_desktop.png)
 
 <p align="center">
@@ -27,24 +22,24 @@ Aplikasi Streamlit untuk memprediksi probabilitas **keterlambatan tiba** (`arr_d
 
 ## Fitur aplikasi
 
-- Dashboard modern: hero, kartu hasil, gauge probabilitas, dan route strip.
-- Mulai dari keadaan kosong; prediksi baru muncul setelah input lengkap dan tombol **Prediksi keterlambatan** ditekan.
+- Alur dua halaman: **Input data → Hasil prediksi**, dengan stepper di atas.
+- Input ada di halaman utama, bukan sidebar, sehingga nyaman dipakai di HP.
+- Begitu semua field terisi, aplikasi otomatis menghitung dan pindah ke halaman hasil.
 - Tombol **Isi contoh penerbangan** untuk demo cepat.
-- Pilih **hari penerbangan**, tanggal, jam, maskapai, bandara asal, dan bandara tujuan.
-- Prediksi probabilitas keterlambatan secara langsung.
-- Ambang batas risiko dapat digeser (default = threshold F1-optimal model).
+- Tombol **Ubah input** dan **Mulai lagi** di halaman hasil.
+- Ambang batas risiko dapat digeser; status risiko dihitung ulang tanpa prediksi ulang.
 - Perbandingan prediksi dengan rata-rata dataset dan historis rute.
 - Menampilkan **10 fitur paling berpengaruh**.
-- Tombol skenario cepat: pagi, siang, sore sibuk, dan akhir pekan.
-- Jika input diubah setelah prediksi, hasil lama disembunyikan agar tidak menampilkan angka yang sudah tidak relevan.
+- Layout responsif diuji pada lebar 320–1440 px; tidak ada horizontal overflow.
 - Catatan limitasi: dataset BTS tidak memuat terminal/gate, sehingga lokasi yang dipakai hanya bandara asal dan tujuan.
 
 ## Cara pakai
 
-1. Isi tanggal, hari, jam, maskapai, dan rute di sidebar — atau klik **Isi contoh penerbangan**.
-2. Klik **Prediksi keterlambatan**. Hasil baru muncul setelah tombol ini ditekan.
-3. Geser **Ambang batas risiko** di Pengaturan lanjutan untuk melihat perubahan status.
-4. Jika input diubah, hasil lama disembunyikan sampai prediksi dijalankan ulang.
+1. Isi tanggal, hari, jam, maskapai, dan rute — atau klik **Isi contoh penerbangan**.
+2. Setelah semua terisi, halaman otomatis berpindah ke hasil prediksi.
+3. Geser **Ambang batas risiko** untuk melihat perubahan status.
+4. Klik **Ubah input** untuk kembali mengedit; setelah diubah, klik **Lihat prediksi**.
+5. Klik **Mulai lagi** untuk mengosongkan semua input.
 
 ## Model
 
