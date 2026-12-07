@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import altair as alt
@@ -646,10 +646,13 @@ def sync_hari() -> None:
 
 
 def demo_callback() -> None:
+    demo_date = date(date.today().year, 7, 1)
+    while demo_date.weekday() != 4:  # Jumat
+        demo_date += timedelta(days=1)
     st.session_state.update(
         {
-            "tanggal": date(2024, 7, 12),
-            "hari": "Jumat",
+            "tanggal": demo_date,
+            "hari": DAYS[demo_date.weekday()],
             "jam": 17,
             "menit": 0,
             "carrier": "AA",
@@ -786,11 +789,17 @@ def render_input_page() -> None:
                 "Tanggal penerbangan",
                 value=None,
                 min_value=date.fromisoformat(artifacts["date_min"]),
-                max_value=date.fromisoformat(artifacts["date_max"]),
+                max_value=date(max(date.today().year, 2024), 12, 31),
                 key="tanggal",
                 on_change=sync_hari,
-                help="Model dilatih pada data 2024, jadi tanggal dibatasi ke 2024.",
+                help="Model dilatih pada 2024; tahun berikutnya memakai pola 2024 "
+                     "sebagai estimasi, bukan prediksi real-time.",
             )
+            if tanggal is not None and tanggal.year > 2024:
+                st.caption(
+                    "ℹ️ Estimasi berbasis pola 2024 — bukan prediksi real-time. "
+                    "Frekuensi rute dan maskapai masih memakai data 2024."
+                )
             hari = st.selectbox(
                 "Hari penerbangan",
                 DAYS,
@@ -990,6 +999,11 @@ def render_result_page(pred: dict) -> None:
             pred["distance"], pred["elapsed"], pred["stats"],
         )
     )
+    if pred["tanggal"].year > 2024:
+        st.caption(
+            "ℹ️ Prediksi ini memakai pola musiman 2024. Untuk tahun berjalan, "
+            "anggap sebagai estimasi skenario, bukan ramalan real-time."
+        )
 
     col_result, col_context = st.columns([1, 1.55], gap="large")
     with col_result:
@@ -1113,6 +1127,8 @@ def render_result_page(pred: dict) -> None:
   {artifacts['delay_rate']:.1%}.
 - Fitur hanya informasi **sebelum berangkat** (tanpa cuaca, tanpa `dep_delay`).
 - Threshold default {artifacts['threshold_f1']:.3f} dipilih dari F1-optimal.
+- Untuk tanggal setelah 2024, prediksi memakai pola musiman 2024 dan
+  frekuensi rute 2024; hasilnya estimasi, bukan ramalan real-time.
 - Keterbatasan: tidak ada terminal/gate, tidak ada cuaca, dan model dilatih
   pada 2024.
 - Prediksi ini alat bantu, bukan jaminan operasional.

@@ -30,6 +30,7 @@ Aplikasi Streamlit untuk memprediksi probabilitas **keterlambatan tiba** (`arr_d
 - Ambang batas risiko dapat digeser; status risiko dihitung ulang tanpa prediksi ulang.
 - Perbandingan prediksi dengan rata-rata dataset dan historis rute.
 - Menampilkan **10 fitur paling berpengaruh**.
+- Tanggal hingga **tahun berjalan** bisa dipilih. Untuk 2025/2026, model memakai pola 2024 sehingga hasilnya **estimasi**, bukan ramalan real-time.
 - Layout responsif diuji pada lebar 320–1440 px; tidak ada horizontal overflow.
 - Catatan limitasi: dataset BTS tidak memuat terminal/gate, sehingga lokasi yang dipakai hanya bandara asal dan tujuan.
 
@@ -107,6 +108,7 @@ runtime.txt
 ## Keterbatasan
 
 - Dataset hanya penerbangan domestik AS 2024; bukan data real-time.
+- Untuk tanggal setelah 2024, prediksi memakai pola musiman dan frekuensi rute 2024; hasilnya estimasi skenario, bukan ramalan operasional.
 - Tidak ada variabel cuaca, harga tiket, atau kondisi operasional harian.
 - Tidak ada kolom terminal/gate di dataset BTS.
 - Probabilitas adalah estimasi statistik, bukan jaminan keterlambatan.
